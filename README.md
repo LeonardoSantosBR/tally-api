@@ -31,6 +31,30 @@
 $ pnpm install
 ```
 
+## Infraestrutura local (Floci)
+
+O projeto inclui um ambiente local para simular os serviços usados pelo Tally:
+
+- PostgreSQL (`localhost:5432`): banco relacional que representa o RDS;
+- Floci (`localhost:4566`): DynamoDB, S3 e CloudWatch simulados.
+
+Copie `.env.example` para `.env` caso queira sobrescrever os valores padrão e suba os serviços:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Dentro da rede Docker, a API deve usar `postgres:5432` para o banco e `floci:4566` para os serviços AWS simulados. Fora da rede Docker, use `localhost`.
+
+Para parar os containers sem apagar os dados:
+
+```bash
+docker compose down
+```
+
+Para apagar também os volumes locais, use `docker compose down -v`.
+
 ## Compile and run the project
 
 ```bash
