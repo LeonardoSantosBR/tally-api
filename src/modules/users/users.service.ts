@@ -52,19 +52,33 @@ export class UsersService {
     avatar?: Express.Multer.File,
   ) {
     await this.findOne(id);
+    const { password, ...userData } = updateUserDto;
+    const securityData = await this.preparePasswordAndAvatar(
+      id,
+      password,
+      avatar,
+    );
     const data: UpdateUserDto & { avatar_path?: string } = {
-      ...updateUserDto,
+      ...userData,
+      ...securityData,
     };
-    if (updateUserDto.password) {
-      data.password = await this.hashService.encrypt(updateUserDto.password);
-    }
-    if (avatar)
-      data.avatar_path = await this.s3StorageService.uploadAvatar(id, avatar);
     return this.usersRepository.update(id, data);
   }
 
   async remove(id: string) {
     await this.findOne(id);
     return this.usersRepository.delete(id);
+  }
+
+  private async preparePasswordAndAvatar(
+    id: string,
+    password?: string,
+    avatar?: Express.Multer.File,
+  ): Promise<{ password?: string; avatar_path?: string }> {
+    const data: { password?: string; avatar_path?: string } = {};
+    if (password) data.password = await this.hashService.encrypt(password);
+    if (avatar)
+      data.avatar_path = await this.s3StorageService.uploadAvatar(id, avatar);
+    return data;
   }
 }
