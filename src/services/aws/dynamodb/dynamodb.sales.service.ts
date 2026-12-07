@@ -6,7 +6,7 @@ import {
   QueryCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'node:crypto';
-import { CreateSaleDto } from '../../modules/sales/dto/create-sale.dto.js';
+import { CreateSaleDto } from '../../../modules/sales/dto/create-sale.dto.js';
 
 export type SaleDocument = CreateSaleDto & {
   id: string;

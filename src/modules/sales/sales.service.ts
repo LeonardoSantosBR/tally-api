@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { CreateSaleDto } from './dto/create-sale.dto.js';
-import { DynamoDbSalesService } from '../../services/aws/dynamodb.sales.service.js';
+import { DynamoDbSalesService } from '../../services/aws/dynamodb/dynamodb.sales.service.js';
 
 @Injectable()
 export class SalesService {

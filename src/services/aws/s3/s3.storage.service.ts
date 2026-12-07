@@ -9,7 +9,7 @@ import { extname } from 'node:path';
 
 @Injectable()
 export class S3StorageService {
-  private readonly profile_images_bucket = process.env.S3_PROFILE_IMAGES_BUCKET;
+  private readonly avatar_images_bucket = process.env.S3_PROFILE_IMAGES_BUCKET;
   private readonly client = new S3Client({
     region: process.env.AWS_DEFAULT_REGION,
     endpoint: process.env.S3_ENDPOINT,
@@ -22,13 +22,13 @@ export class S3StorageService {
 
   async uploadAvatar(userId: string, file: Express.Multer.File) {
     try {
-      await this.ensureBucket();
+      await this.ensureBucket(this.avatar_images_bucket!);
       const extension =
         extname(file.originalname) || this.extensionFromMime(file.mimetype);
       const key = `users/${userId}/avatar-${randomUUID()}${extension}`;
       await this.client.send(
         new PutObjectCommand({
-          Bucket: this.profile_images_bucket,
+          Bucket: this.avatar_images_bucket,
           Key: key,
           Body: file.buffer,
           ContentType: file.mimetype,
@@ -40,11 +40,9 @@ export class S3StorageService {
     }
   }
 
-  private async ensureBucket() {
+  private async ensureBucket(bucket: string) {
     try {
-      await this.client.send(
-        new CreateBucketCommand({ Bucket: this.profile_images_bucket }),
-      );
+      await this.client.send(new CreateBucketCommand({ Bucket: bucket }));
     } catch (error) {
       const code = (error as { name?: string }).name;
       if (
