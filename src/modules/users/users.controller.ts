@@ -1,36 +1,18 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  UploadedFile,
-  UseInterceptors,
-  Req,
-} from '@nestjs/common';
+import { Controller, Body, Param, UploadedFile, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
-import { SkipAuth } from '../../decorators/auth.decorator.js';
+import { UsersPost } from '../../swagger/decorators/users/users-post.js';
+import { UsersGetById } from '../../swagger/decorators/users/users-get-by-id.js';
+import { UsersPatchById } from '../../swagger/decorators/users/users-patch-by-id.js';
+import { UsersDeleteById } from '../../swagger/decorators/users/users-delete-by-id.js';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @SkipAuth()
-  @Post()
-  @UseInterceptors(
-    FileInterceptor('avatar', {
-      limits: { fileSize: 5 * 1024 * 1024 },
-      fileFilter: (_request, file, callback) => {
-        callback(null, /^image\/(jpeg|png|webp|gif)$/.test(file.mimetype));
-      },
-    }),
-  )
+  @UsersPost()
   create(
     @Body() createUserDto: CreateUserDto,
     @UploadedFile() avatar?: Express.Multer.File,
@@ -38,7 +20,7 @@ export class UsersController {
     return this.usersService.create(createUserDto, avatar);
   }
 
-  @Get(':id')
+  @UsersGetById()
   findOne(
     @Param('id') id: string,
     @Req() request: Request & { user: { sub: string } },
@@ -46,25 +28,22 @@ export class UsersController {
     return this.usersService.findOne(id, request.user.sub);
   }
 
-  @Patch(':id')
-  @UseInterceptors(
-    FileInterceptor('avatar', {
-      limits: { fileSize: 5 * 1024 * 1024 },
-      fileFilter: (_request, file, callback) => {
-        callback(null, /^image\/(jpeg|png|webp|gif)$/.test(file.mimetype));
-      },
-    }),
-  )
+  @UsersPatchById()
   update(
     @Param('id') id: string,
     @Req() request: Request & { user: { sub: string } },
     @Body() updateUserDto: UpdateUserDto,
     @UploadedFile() avatar?: Express.Multer.File,
   ) {
-    return this.usersService.update(id, request.user.sub, updateUserDto, avatar);
+    return this.usersService.update(
+      id,
+      request.user.sub,
+      updateUserDto,
+      avatar,
+    );
   }
 
-  @Delete(':id')
+  @UsersDeleteById()
   remove(
     @Param('id') id: string,
     @Req() request: Request & { user: { sub: string } },

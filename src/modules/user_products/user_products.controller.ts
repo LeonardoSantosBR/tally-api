@@ -1,11 +1,7 @@
 import {
   Body,
   Controller,
-  Delete,
-  Get,
   Param,
-  Patch,
-  Post,
   Query,
   Req,
 } from '@nestjs/common';
@@ -13,12 +9,17 @@ import type { Request } from 'express';
 import { UserProductsService } from './user_products.service.js';
 import { CreateUserProductDto } from './dto/create-user_product.dto.js';
 import { UpdateUserProductDto } from './dto/update-user_product.dto.js';
+import { UserProductsPost } from '../../swagger/decorators/user-products/user-products-post.js';
+import { UserProductsGet } from '../../swagger/decorators/user-products/user-products-get.js';
+import { UserProductsGetById } from '../../swagger/decorators/user-products/user-products-get-by-id.js';
+import { UserProductsPatchById } from '../../swagger/decorators/user-products/user-products-patch-by-id.js';
+import { UserProductsDeleteById } from '../../swagger/decorators/user-products/user-products-delete-by-id.js';
 
 @Controller('user-products')
 export class UserProductsController {
   constructor(private readonly userProductsService: UserProductsService) {}
 
-  @Post()
+  @UserProductsPost()
   create(
     @Req() request: Request & { user: { sub: string } },
     @Body() createUserProductDto: CreateUserProductDto,
@@ -29,7 +30,7 @@ export class UserProductsController {
     );
   }
 
-  @Get()
+  @UserProductsGet()
   findAll(
     @Req() request: Request & { user: { sub: string } },
     @Query('page') page?: string,
@@ -44,7 +45,7 @@ export class UserProductsController {
     );
   }
 
-  @Get(':id')
+  @UserProductsGetById()
   findOne(
     @Req() request: Request & { user: { sub: string } },
     @Param('id') id: string,
@@ -52,7 +53,7 @@ export class UserProductsController {
     return this.userProductsService.findOne(id, request.user.sub);
   }
 
-  @Patch(':id')
+  @UserProductsPatchById()
   update(
     @Req() request: Request & { user: { sub: string } },
     @Param('id') id: string,
@@ -65,7 +66,7 @@ export class UserProductsController {
     );
   }
 
-  @Delete(':id')
+  @UserProductsDeleteById()
   remove(
     @Req() request: Request & { user: { sub: string } },
     @Param('id') id: string,
