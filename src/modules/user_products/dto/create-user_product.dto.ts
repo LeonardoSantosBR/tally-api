@@ -12,11 +12,6 @@ export class CreateUserProductDto {
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
-  user_id: string;
-
-  @ApiProperty()
-  @IsNotEmpty()
-  @IsString()
   name: string;
 
   @ApiProperty()

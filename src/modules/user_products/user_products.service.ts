@@ -5,11 +5,16 @@ import { UserProductsRepository } from './user_products.repository.js';
 
 @Injectable()
 export class UserProductsService {
-  constructor(private readonly userProductsRepository: UserProductsRepository) {}
+  constructor(
+    private readonly userProductsRepository: UserProductsRepository,
+  ) {}
 
-  async create(createUserProductDto: CreateUserProductDto) {
-    await this.ensureUserExists(createUserProductDto.user_id);
-    return this.userProductsRepository.create(createUserProductDto);
+  async create(userId: string, createUserProductDto: CreateUserProductDto) {
+    await this.ensureUserExists(userId);
+    return this.userProductsRepository.create({
+      ...createUserProductDto,
+      user_id: userId,
+    });
   }
 
   async findAll(userId: string, page = 1, limit = 10) {
@@ -32,23 +37,28 @@ export class UserProductsService {
     };
   }
 
-  async findOne(id: string) {
-    const product = await this.userProductsRepository.findById(id);
+  async findOne(id: string, userId: string) {
+    const product = await this.userProductsRepository.findById(id, userId);
     if (!product) throw new NotFoundException(`User product ${id} not found`);
     return product;
   }
 
-  async update(id: string, updateUserProductDto: UpdateUserProductDto) {
-    await this.findOne(id);
-    if (updateUserProductDto.user_id) {
-      await this.ensureUserExists(updateUserProductDto.user_id);
-    }
-    return this.userProductsRepository.update(id, updateUserProductDto);
+  async update(
+    id: string,
+    userId: string,
+    updateUserProductDto: UpdateUserProductDto,
+  ) {
+    await this.findOne(id, userId);
+    return this.userProductsRepository.update(
+      id,
+      userId,
+      updateUserProductDto,
+    );
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
-    return this.userProductsRepository.delete(id);
+  async remove(id: string, userId: string) {
+    await this.findOne(id, userId);
+    return this.userProductsRepository.delete(id, userId);
   }
 
   private async ensureUserExists(userId: string) {

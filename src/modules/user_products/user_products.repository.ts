@@ -17,7 +17,7 @@ const userProductSelect = {
 export class UserProductsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: CreateUserProductDto) {
+  create(data: CreateUserProductDto & { user_id: string }) {
     return this.prisma.user_Products.create({
       data,
       select: userProductSelect,
@@ -37,9 +37,9 @@ export class UserProductsRepository {
     ]);
   }
 
-  findById(id: string) {
+  findById(id: string, userId: string) {
     return this.prisma.user_Products.findUnique({
-      where: { id },
+      where: { id, user_id: userId },
       select: userProductSelect,
     });
   }
@@ -48,15 +48,18 @@ export class UserProductsRepository {
     return this.prisma.users.findUnique({ where: { id }, select: { id: true } });
   }
 
-  update(id: string, data: UpdateUserProductDto) {
+  update(id: string, userId: string, data: UpdateUserProductDto) {
     return this.prisma.user_Products.update({
-      where: { id },
+      where: { id, user_id: userId },
       data,
       select: userProductSelect,
     });
   }
 
-  delete(id: string) {
-    return this.prisma.user_Products.delete({ where: { id }, select: userProductSelect });
+  delete(id: string, userId: string) {
+    return this.prisma.user_Products.delete({
+      where: { id, user_id: userId },
+      select: userProductSelect,
+    });
   }
 }

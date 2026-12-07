@@ -36,10 +36,6 @@ export class UsersService {
     });
   }
 
-  findAll() {
-    return this.usersRepository.findAll();
-  }
-
   async findOne(id: string) {
     const user = await this.usersRepository.findById(id);
     if (!user) throw new NotFoundException(`User ${id} not found`);

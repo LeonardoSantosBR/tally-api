@@ -19,8 +19,14 @@ export class UserProductsController {
   constructor(private readonly userProductsService: UserProductsService) {}
 
   @Post()
-  create(@Body() createUserProductDto: CreateUserProductDto) {
-    return this.userProductsService.create(createUserProductDto);
+  create(
+    @Req() request: Request & { user: { sub: string } },
+    @Body() createUserProductDto: CreateUserProductDto,
+  ) {
+    return this.userProductsService.create(
+      request.user.sub,
+      createUserProductDto,
+    );
   }
 
   @Get()
@@ -37,17 +43,31 @@ export class UserProductsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userProductsService.findOne(id);
+  findOne(
+    @Req() request: Request & { user: { sub: string } },
+    @Param('id') id: string,
+  ) {
+    return this.userProductsService.findOne(id, request.user.sub);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserProductDto: UpdateUserProductDto) {
-    return this.userProductsService.update(id, updateUserProductDto);
+  update(
+    @Req() request: Request & { user: { sub: string } },
+    @Param('id') id: string,
+    @Body() updateUserProductDto: UpdateUserProductDto,
+  ) {
+    return this.userProductsService.update(
+      id,
+      request.user.sub,
+      updateUserProductDto,
+    );
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userProductsService.remove(id);
+  remove(
+    @Req() request: Request & { user: { sub: string } },
+    @Param('id') id: string,
+  ) {
+    return this.userProductsService.remove(id, request.user.sub);
   }
 }
