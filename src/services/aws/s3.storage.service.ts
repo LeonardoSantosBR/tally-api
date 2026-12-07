@@ -9,7 +9,7 @@ import { extname } from 'node:path';
 
 @Injectable()
 export class S3StorageService {
-  private readonly bucket = process.env.S3_BUCKET;
+  private readonly profile_images_bucket = process.env.S3_PROFILE_IMAGES_BUCKET;
   private readonly client = new S3Client({
     region: process.env.AWS_DEFAULT_REGION,
     endpoint: process.env.S3_ENDPOINT,
@@ -28,7 +28,7 @@ export class S3StorageService {
       const key = `users/${userId}/avatar-${randomUUID()}${extension}`;
       await this.client.send(
         new PutObjectCommand({
-          Bucket: this.bucket,
+          Bucket: this.profile_images_bucket,
           Key: key,
           Body: file.buffer,
           ContentType: file.mimetype,
@@ -42,7 +42,9 @@ export class S3StorageService {
 
   private async ensureBucket() {
     try {
-      await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
+      await this.client.send(
+        new CreateBucketCommand({ Bucket: this.profile_images_bucket }),
+      );
     } catch (error) {
       const code = (error as { name?: string }).name;
       if (

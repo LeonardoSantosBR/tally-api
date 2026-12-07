@@ -1,138 +1,224 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Tally API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API do Tally, uma aplicação para organizar as vendas diárias de um negócio. O backend foi construído com NestJS, Prisma e PostgreSQL, com serviços AWS simulados localmente pelo Floci.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Stack
 
-## Description
+- NestJS 12 e TypeScript
+- PostgreSQL para dados relacionais
+- Prisma ORM 7
+- DynamoDB, S3 e CloudWatch simulados pelo Floci
+- JWT para autenticação
+- bcrypt para hash de senhas
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Arquitetura local
 
-## Project setup
+O `docker-compose.yml` disponibiliza:
+
+| Serviço | Uso | Acesso local |
+| --- | --- | --- |
+| PostgreSQL | Usuários e produtos | `localhost:5435` |
+| Floci | DynamoDB, S3 e CloudWatch | `localhost:4566` |
+
+O PostgreSQL usa o banco `tally`, usuário `tally` e senha `tally_local_password` por padrão.
+
+O S3 armazena imagens no bucket `tally-profile-images`. Os documentos de fechamento de vendas ficam na tabela DynamoDB `tally-sales`.
+
+## Configuração
 
 ```bash
-$ pnpm install
+pnpm install
+copy .env.example .env
 ```
 
-## Infraestrutura local (Floci)
+Confirme estas variáveis no `.env`:
 
-O projeto inclui um ambiente local para simular os serviços usados pelo Tally:
+```env
+DATABASE_URL="postgresql://tally:tally_local_password@localhost:5435/tally?schema=public"
+AWS_DEFAULT_REGION=sa-east-1
+AWS_ACCESS_KEY_ID=test
+AWS_SECRET_ACCESS_KEY=test
+S3_ENDPOINT=http://localhost:4566
+S3_PROFILE_IMAGES_BUCKET=tally-profile-images
+DYNAMODB_ENDPOINT=http://localhost:4566
+DYNAMODB_SALES_TABLE=tally-sales
+JWT_ACCESS_SECRET=change-this-access-secret
+JWT_REFRESH_SECRET=change-this-refresh-secret
+```
 
-- PostgreSQL (`localhost:5432`): banco relacional que representa o RDS;
-- Floci (`localhost:4566`): DynamoDB, S3 e CloudWatch simulados.
+Não use os segredos de exemplo em produção.
 
-Copie `.env.example` para `.env` caso queira sobrescrever os valores padrão e suba os serviços:
+## Infraestrutura
+
+Com o Docker Desktop iniciado:
 
 ```bash
 docker compose up -d
 docker compose ps
 ```
 
-Dentro da rede Docker, a API deve usar `postgres:5432` para o banco e `floci:4566` para os serviços AWS simulados. Fora da rede Docker, use `localhost`.
-
-Para parar os containers sem apagar os dados:
+Parar sem apagar dados:
 
 ```bash
 docker compose down
 ```
 
-Para apagar também os volumes locais, use `docker compose down -v`.
-
-## Compile and run the project
+Parar e apagar volumes:
 
 ```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+docker compose down -v
 ```
 
-## Run tests
+## Prisma e migrations
+
+O schema está em `prisma/schema.prisma` e a configuração da CLI em `prisma7.config.ts`.
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+pnpm run prisma-generate-postgresql
+pnpm run prisma-migrate-dev --name nome_da_migration
+pnpm run prisma-migrate-deploy
 ```
 
-## Deployment
+O model `Users` possui relação 1:N com `User_Products`. Ao excluir um usuário, seus produtos são excluídos por cascade.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Autenticação
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Login
+
+```http
+POST /auth/signin
+Content-Type: application/json
+```
+
+```json
+{
+  "email": "usuario@email.com",
+  "password": "senha"
+}
+```
+
+Resposta:
+
+```json
+{
+  "access_token": "...",
+  "refresh_token": "..."
+}
+```
+
+### Refresh token
+
+```http
+POST /auth/refresh
+Content-Type: application/json
+```
+
+```json
+{
+  "refresh_token": "..."
+}
+```
+
+Os demais endpoints exigem:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+## Usuários
+
+- `POST /users`
+- `GET /users`
+- `GET /users/:id`
+- `PATCH /users/:id`
+- `DELETE /users/:id`
+
+Create e update usam `multipart/form-data`. O avatar deve ser enviado no campo `avatar`. Os campos são `name`, `email`, `password` e `business_description`.
+
+A senha é salva somente como hash bcrypt e nunca é retornada pela API.
+
+## Produtos do usuário
+
+- `POST /user-products`
+- `GET /user-products?page=1&limit=10`
+- `GET /user-products/:id`
+- `PATCH /user-products/:id`
+- `DELETE /user-products/:id`
+
+O `user_id` é obtido do token JWT. A API impede que um usuário crie, consulte, edite ou exclua produtos de outro usuário.
+
+Exemplo:
+
+```json
+{
+  "name": "Shampoo Hidratante",
+  "price": 29.9,
+  "quantity": 10
+}
+```
+
+## Fechamento diário de vendas
+
+### Criar documento
+
+```http
+POST /sales
+Content-Type: application/json
+```
+
+```json
+{
+  "date": "2026-12-07",
+  "coworkers": "Mariana e Camila",
+  "products": [
+    {
+      "name": "Shampoo Hidratante",
+      "quantity": 3,
+      "unit_price": 29.9,
+      "total": 89.7
+    },
+    {
+      "name": "Batom Líquido Matte",
+      "quantity": 4,
+      "unit_price": 19.9,
+      "total": 79.6
+    }
+  ],
+  "total": 169.3,
+  "total_items": 7
+}
+```
+
+O `user_id` e o `closed_at` são gerados pela API. O documento é salvo no DynamoDB do Floci.
+
+### Listar documentos
+
+```http
+GET /sales
+```
+
+O endpoint filtra os documentos pelo `user_id` presente no token.
+
+## Acessando o Floci
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+aws --endpoint-url=http://localhost:4566 s3 ls
+aws --endpoint-url=http://localhost:4566 s3 ls s3://tally-profile-images --recursive
+aws --endpoint-url=http://localhost:4566 dynamodb list-tables
+curl http://localhost:4566/_localstack/health
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Scripts principais
 
-## Observability
+```bash
+pnpm run start:dev
+pnpm run build
+pnpm run lint
+pnpm run test
+pnpm run prisma-migrate-dev --name nome_da_migration
+pnpm run prisma-generate-postgresql
+```
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+## Licença
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Projeto privado e em desenvolvimento.
