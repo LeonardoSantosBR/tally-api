@@ -16,4 +16,9 @@ export class CreateUserDto {
   @IsNotEmpty()
   @IsString()
   business_description: string;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  password: string;
 }

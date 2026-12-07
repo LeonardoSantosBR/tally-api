@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service.js';
 import { UsersRepository } from './users.repository.js';
+import { S3StorageService } from '../../services/aws/s3.storage.service.js';
+import { HashService } from '../../services/hash.service.js';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -10,6 +12,8 @@ describe('UsersService', () => {
       providers: [
         UsersService,
         { provide: UsersRepository, useValue: {} },
+        { provide: S3StorageService, useValue: {} },
+        { provide: HashService, useValue: {} },
       ],
     }).compile();
 

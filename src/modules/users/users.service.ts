@@ -6,13 +6,16 @@ import {
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { UsersRepository } from './users.repository.js';
-import { S3StorageService } from '../../aws/services/s3.storage.service.js';
+import { S3StorageService } from '../../services/aws/s3.storage.service.js';
+import { HashService } from '../../services/hash.service.js';
+import { randomUUID } from 'node:crypto';
 
 @Injectable()
 export class UsersService {
   constructor(
     private readonly usersRepository: UsersRepository,
-    private readonly s3Storage: S3StorageService,
+    private readonly s3StorageService: S3StorageService,
+    private readonly hashService: HashService,
   ) {}
 
   async create(createUserDto: CreateUserDto, avatar?: Express.Multer.File) {
@@ -20,10 +23,17 @@ export class UsersService {
       createUserDto.email,
     );
     if (existingUser) throw new ConflictException('Email already registered');
-    const user = await this.usersRepository.create(createUserDto);
-    if (!avatar) return user;
-    const avatarPath = await this.s3Storage.uploadAvatar(user.id, avatar);
-    return this.usersRepository.update(user.id, { avatar_path: avatarPath });
+    const userId = randomUUID();
+    const passwordHash = await this.hashService.encrypt(createUserDto.password);
+    const avatarPath = avatar
+      ? await this.s3StorageService.uploadAvatar(userId, avatar)
+      : undefined;
+    return this.usersRepository.create({
+      ...createUserDto,
+      id: userId,
+      password: passwordHash,
+      avatar_path: avatarPath,
+    });
   }
 
   findAll() {
@@ -45,8 +55,11 @@ export class UsersService {
     const data: UpdateUserDto & { avatar_path?: string } = {
       ...updateUserDto,
     };
+    if (updateUserDto.password) {
+      data.password = await this.hashService.encrypt(updateUserDto.password);
+    }
     if (avatar)
-      data.avatar_path = await this.s3Storage.uploadAvatar(id, avatar);
+      data.avatar_path = await this.s3StorageService.uploadAvatar(id, avatar);
     return this.usersRepository.update(id, data);
   }
 

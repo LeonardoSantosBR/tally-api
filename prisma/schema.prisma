@@ -12,6 +12,7 @@ model Users {
   name                 String
   email                String   @unique
   avatar_path          String?
+  password             String   @db.Text
   business_description String
   created_at           DateTime @default(now())
   updated_at           DateTime @default(now()) @updatedAt
