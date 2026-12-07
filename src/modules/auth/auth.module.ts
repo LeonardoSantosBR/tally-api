@@ -8,5 +8,6 @@ import { UsersModule } from '../users/users.module.js';
   imports: [JwtModule.register({}), UsersModule],
   controllers: [AuthController],
   providers: [AuthService],
+  exports: [JwtModule],
 })
 export class AuthModule {}

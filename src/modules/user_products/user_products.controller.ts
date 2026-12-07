@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
+import type { Request } from 'express';
 import { UserProductsService } from './user_products.service.js';
 import { CreateUserProductDto } from './dto/create-user_product.dto.js';
 import { UpdateUserProductDto } from './dto/update-user_product.dto.js';
@@ -13,8 +24,16 @@ export class UserProductsController {
   }
 
   @Get()
-  findAll() {
-    return this.userProductsService.findAll();
+  findAll(
+    @Req() request: Request & { user: { sub: string } },
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.userProductsService.findAll(
+      request.user.sub,
+      Number(page) || 1,
+      Number(limit) || 10,
+    );
   }
 
   @Get(':id')

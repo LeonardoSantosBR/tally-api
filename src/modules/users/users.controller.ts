@@ -13,11 +13,13 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { SkipAuth } from '../../decorators/auth.decorator.js';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @SkipAuth()
   @Post()
   @UseInterceptors(FileInterceptor('avatar'))
   create(

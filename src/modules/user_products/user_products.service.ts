@@ -12,8 +12,24 @@ export class UserProductsService {
     return this.userProductsRepository.create(createUserProductDto);
   }
 
-  findAll() {
-    return this.userProductsRepository.findAll();
+  async findAll(userId: string, page = 1, limit = 10) {
+    const currentPage = Math.max(1, Number(page) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(limit) || 10));
+    const [items, total] = await this.userProductsRepository.findAll(
+      userId,
+      (currentPage - 1) * pageSize,
+      pageSize,
+    );
+
+    return {
+      data: items,
+      meta: {
+        page: currentPage,
+        limit: pageSize,
+        total,
+        total_pages: Math.ceil(total / pageSize),
+      },
+    };
   }
 
   async findOne(id: string) {

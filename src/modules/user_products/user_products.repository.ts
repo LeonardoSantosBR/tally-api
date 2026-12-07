@@ -24,11 +24,17 @@ export class UserProductsRepository {
     });
   }
 
-  findAll() {
-    return this.prisma.user_Products.findMany({
-      select: userProductSelect,
-      orderBy: { created_at: 'desc' },
-    });
+  findAll(userId: string, skip: number, take: number) {
+    return this.prisma.$transaction([
+      this.prisma.user_Products.findMany({
+        where: { user_id: userId },
+        select: userProductSelect,
+        orderBy: { created_at: 'desc' },
+        skip,
+        take,
+      }),
+      this.prisma.user_Products.count({ where: { user_id: userId } }),
+    ]);
   }
 
   findById(id: string) {
