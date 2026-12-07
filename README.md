@@ -1,37 +1,37 @@
 # Tally API
 
-API do Tally, uma aplicação para organizar as vendas diárias de um negócio. O backend foi construído com NestJS, Prisma e PostgreSQL, com serviços AWS simulados localmente pelo Floci.
+The Tally API is a backend for organizing a business's daily sales. It is built with NestJS, Prisma, and PostgreSQL, with AWS services simulated locally by Floci.
 
 ## Stack
 
-- NestJS 12 e TypeScript
-- PostgreSQL para dados relacionais
+- NestJS 12 and TypeScript
+- PostgreSQL for relational data
 - Prisma ORM 7
-- DynamoDB, S3 e CloudWatch simulados pelo Floci
-- JWT para autenticação
-- bcrypt para hash de senhas
+- DynamoDB, S3, and CloudWatch simulated by Floci
+- JWT authentication
+- bcrypt password hashing
 
-## Arquitetura local
+## Local architecture
 
-O `docker-compose.yml` disponibiliza:
+The `docker-compose.yml` file provides:
 
-| Serviço | Uso | Acesso local |
+| Service | Purpose | Local address |
 | --- | --- | --- |
-| PostgreSQL | Usuários e produtos | `localhost:5435` |
-| Floci | DynamoDB, S3 e CloudWatch | `localhost:4566` |
+| PostgreSQL | Users and products | `localhost:5435` |
+| Floci | DynamoDB, S3, and CloudWatch | `localhost:4566` |
 
-O PostgreSQL usa o banco `tally`, usuário `tally` e senha `tally_local_password` por padrão.
+PostgreSQL uses the `tally` database, the `tally` user, and `tally_local_password` by default.
 
-O S3 armazena imagens no bucket `tally-profile-images`. Os documentos de fechamento de vendas ficam na tabela DynamoDB `tally-sales`.
+Profile images are stored in the S3 bucket `tally-profile-images`. Daily sales documents are stored in the `tally-sales` DynamoDB table.
 
-## Configuração
+## Configuration
 
 ```bash
 pnpm install
 copy .env.example .env
 ```
 
-Confirme estas variáveis no `.env`:
+Make sure these variables are configured in `.env`:
 
 ```env
 DATABASE_URL="postgresql://tally:tally_local_password@localhost:5435/tally?schema=public"
@@ -46,44 +46,44 @@ JWT_ACCESS_SECRET=change-this-access-secret
 JWT_REFRESH_SECRET=change-this-refresh-secret
 ```
 
-Não use os segredos de exemplo em produção.
+Do not use the example secrets in production.
 
-## Infraestrutura
+## Infrastructure
 
-Com o Docker Desktop iniciado:
+With Docker Desktop running:
 
 ```bash
 docker compose up -d
 docker compose ps
 ```
 
-Parar sem apagar dados:
+Stop the containers without deleting data:
 
 ```bash
 docker compose down
 ```
 
-Parar e apagar volumes:
+Stop the containers and delete local volumes:
 
 ```bash
 docker compose down -v
 ```
 
-## Prisma e migrations
+## Prisma and migrations
 
-O schema está em `prisma/schema.prisma` e a configuração da CLI em `prisma7.config.ts`.
+The Prisma schema is located at `prisma/schema.prisma`, and the CLI configuration is in `prisma7.config.ts`.
 
 ```bash
 pnpm run prisma-generate-postgresql
-pnpm run prisma-migrate-dev --name nome_da_migration
+pnpm run prisma-migrate-dev --name migration_name
 pnpm run prisma-migrate-deploy
 ```
 
-O model `Users` possui relação 1:N com `User_Products`. Ao excluir um usuário, seus produtos são excluídos por cascade.
+The `Users` model has a one-to-many relationship with `User_Products`. When a user is deleted, their products are deleted through cascade delete.
 
-## Autenticação
+## Authentication
 
-### Login
+### Sign in
 
 ```http
 POST /auth/signin
@@ -92,12 +92,12 @@ Content-Type: application/json
 
 ```json
 {
-  "email": "usuario@email.com",
-  "password": "senha"
+  "email": "user@example.com",
+  "password": "password"
 }
 ```
 
-Resposta:
+Response:
 
 ```json
 {
@@ -119,13 +119,13 @@ Content-Type: application/json
 }
 ```
 
-Os demais endpoints exigem:
+All other endpoints require:
 
 ```http
 Authorization: Bearer <access_token>
 ```
 
-## Usuários
+## Users
 
 - `POST /users`
 - `GET /users`
@@ -133,11 +133,11 @@ Authorization: Bearer <access_token>
 - `PATCH /users/:id`
 - `DELETE /users/:id`
 
-Create e update usam `multipart/form-data`. O avatar deve ser enviado no campo `avatar`. Os campos são `name`, `email`, `password` e `business_description`.
+Create and update use `multipart/form-data`. The profile image must be sent in the `avatar` field. Other fields are `name`, `email`, `password`, and `business_description`.
 
-A senha é salva somente como hash bcrypt e nunca é retornada pela API.
+Passwords are stored only as bcrypt hashes and are never returned by the API.
 
-## Produtos do usuário
+## User products
 
 - `POST /user-products`
 - `GET /user-products?page=1&limit=10`
@@ -145,21 +145,21 @@ A senha é salva somente como hash bcrypt e nunca é retornada pela API.
 - `PATCH /user-products/:id`
 - `DELETE /user-products/:id`
 
-O `user_id` é obtido do token JWT. A API impede que um usuário crie, consulte, edite ou exclua produtos de outro usuário.
+The `user_id` is taken from the JWT token. The API prevents a user from creating, viewing, editing, or deleting another user's products.
 
-Exemplo:
+Example:
 
 ```json
 {
-  "name": "Shampoo Hidratante",
+  "name": "Hydrating Shampoo",
   "price": 29.9,
   "quantity": 10
 }
 ```
 
-## Fechamento diário de vendas
+## Daily sales closing
 
-### Criar documento
+### Create a sales document
 
 ```http
 POST /sales
@@ -169,16 +169,16 @@ Content-Type: application/json
 ```json
 {
   "date": "2026-12-07",
-  "coworkers": "Mariana e Camila",
+  "coworkers": "Mariana and Camila",
   "products": [
     {
-      "name": "Shampoo Hidratante",
+      "name": "Hydrating Shampoo",
       "quantity": 3,
       "unit_price": 29.9,
       "total": 89.7
     },
     {
-      "name": "Batom Líquido Matte",
+      "name": "Matte Liquid Lipstick",
       "quantity": 4,
       "unit_price": 19.9,
       "total": 79.6
@@ -189,17 +189,17 @@ Content-Type: application/json
 }
 ```
 
-O `user_id` e o `closed_at` são gerados pela API. O documento é salvo no DynamoDB do Floci.
+The API generates `user_id` and `closed_at`. The document is stored in Floci's DynamoDB.
 
-### Listar documentos
+### List sales documents
 
 ```http
 GET /sales
 ```
 
-O endpoint filtra os documentos pelo `user_id` presente no token.
+The endpoint filters documents by the `user_id` in the JWT token.
 
-## Acessando o Floci
+## Accessing Floci
 
 ```bash
 aws --endpoint-url=http://localhost:4566 s3 ls
@@ -208,17 +208,17 @@ aws --endpoint-url=http://localhost:4566 dynamodb list-tables
 curl http://localhost:4566/_localstack/health
 ```
 
-## Scripts principais
+## Main scripts
 
 ```bash
 pnpm run start:dev
 pnpm run build
 pnpm run lint
 pnpm run test
-pnpm run prisma-migrate-dev --name nome_da_migration
+pnpm run prisma-migrate-dev --name migration_name
 pnpm run prisma-generate-postgresql
 ```
 
-## Licença
+## License
 
-Projeto privado e em desenvolvimento.
+Private project under development.
