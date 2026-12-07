@@ -4,5 +4,17 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
+}
+
+model Users {
+  id                   String   @id @default(uuid())
+  name                 String
+  email                String   @unique
+  avatar_path          String?
+  business_description String
+  created_at           DateTime @default(now())
+  updated_at           DateTime @default(now()) @updatedAt
+
+  @@map("users")
 }

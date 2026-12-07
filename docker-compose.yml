@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16
     container_name: tally-postgres
     restart: unless-stopped
     environment:
@@ -8,11 +8,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-tally}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tally_local_password}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - '${POSTGRES_PORT:-5435}:5432'
     volumes:
       - tally-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -30,11 +30,15 @@ services:
       SERVICES: ${FLOCI_SERVICES:-dynamodb,s3,cloudwatch}
       DEBUG: ${FLOCI_DEBUG:-0}
     ports:
-      - "${FLOCI_PORT:-4566}:4566"
+      - '${FLOCI_PORT:-4566}:4566'
     volumes:
       - tally-floci-data:/var/lib/localstack
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4566/_localstack/health || exit 1"]
+      test:
+        [
+          'CMD-SHELL',
+          'wget -qO- http://localhost:4566/_localstack/health || exit 1',
+        ]
       interval: 10s
       timeout: 5s
       retries: 12
