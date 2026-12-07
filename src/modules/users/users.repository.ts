@@ -7,7 +7,7 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: CreateUserDto) {
+  create(data: CreateUserDto & { avatar_path?: string }) {
     return this.prisma.users.create({ data });
   }
 
@@ -23,7 +23,7 @@ export class UsersRepository {
     return this.prisma.users.findUnique({ where: { email } });
   }
 
-  update(id: string, data: UpdateUserDto) {
+  update(id: string, data: UpdateUserDto & { avatar_path?: string }) {
     return this.prisma.users.update({ where: { id }, data });
   }
 

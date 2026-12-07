@@ -1,0 +1,66 @@
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  CreateBucketCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import { randomUUID } from 'node:crypto';
+import { extname } from 'node:path';
+
+@Injectable()
+export class S3StorageService {
+  private readonly bucket = process.env.S3_BUCKET;
+  private readonly client = new S3Client({
+    region: process.env.AWS_DEFAULT_REGION,
+    endpoint: process.env.S3_ENDPOINT,
+    forcePathStyle: true,
+    credentials: {
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? 'test',
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? 'test',
+    },
+  });
+
+  async uploadAvatar(userId: string, file: Express.Multer.File) {
+    try {
+      await this.ensureBucket();
+      const extension =
+        extname(file.originalname) || this.extensionFromMime(file.mimetype);
+      const key = `users/${userId}/avatar-${randomUUID()}${extension}`;
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          Body: file.buffer,
+          ContentType: file.mimetype,
+        }),
+      );
+      return key;
+    } catch {
+      throw new InternalServerErrorException('Could not upload avatar');
+    }
+  }
+
+  private async ensureBucket() {
+    try {
+      await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
+    } catch (error) {
+      const code = (error as { name?: string }).name;
+      if (
+        code !== 'BucketAlreadyOwnedByYou' &&
+        code !== 'BucketAlreadyExists'
+      ) {
+        throw error;
+      }
+    }
+  }
+
+  private extensionFromMime(mimetype: string) {
+    const extensions: Record<string, string> = {
+      'image/jpeg': '.jpg',
+      'image/png': '.png',
+      'image/webp': '.webp',
+      'image/gif': '.gif',
+    };
+    return extensions[mimetype] ?? '';
+  }
+}

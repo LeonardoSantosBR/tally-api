@@ -6,17 +6,24 @@ import {
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { UsersRepository } from './users.repository.js';
+import { S3StorageService } from '../../aws/services/s3.storage.service.js';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    private readonly s3Storage: S3StorageService,
+  ) {}
 
-  async create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateUserDto, avatar?: Express.Multer.File) {
     const existingUser = await this.usersRepository.findByEmail(
       createUserDto.email,
     );
     if (existingUser) throw new ConflictException('Email already registered');
-    return this.usersRepository.create(createUserDto);
+    const user = await this.usersRepository.create(createUserDto);
+    if (!avatar) return user;
+    const avatarPath = await this.s3Storage.uploadAvatar(user.id, avatar);
+    return this.usersRepository.update(user.id, { avatar_path: avatarPath });
   }
 
   findAll() {
@@ -29,9 +36,18 @@ export class UsersService {
     return user;
   }
 
-  async update(id: string, updateUserDto: UpdateUserDto) {
+  async update(
+    id: string,
+    updateUserDto: UpdateUserDto,
+    avatar?: Express.Multer.File,
+  ) {
     await this.findOne(id);
-    return this.usersRepository.update(id, updateUserDto);
+    const data: UpdateUserDto & { avatar_path?: string } = {
+      ...updateUserDto,
+    };
+    if (avatar)
+      data.avatar_path = await this.s3Storage.uploadAvatar(id, avatar);
+    return this.usersRepository.update(id, data);
   }
 
   async remove(id: string) {
