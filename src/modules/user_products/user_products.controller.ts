@@ -35,10 +35,12 @@ export class UserProductsController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
+    const safePage = Math.max(1, Math.min(Number(page) || 1, 1000000));
+    const safeLimit = Math.max(1, Math.min(Number(limit) || 10, 100));
     return this.userProductsService.findAll(
       request.user.sub,
-      Number(page) || 1,
-      Number(limit) || 10,
+      safePage,
+      safeLimit,
     );
   }
 

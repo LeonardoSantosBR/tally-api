@@ -31,7 +31,10 @@ export class UsersRepository {
   }
 
   findById(id: string) {
-    return this.prisma.users.findUnique({ where: { id } });
+    return this.prisma.users.findUnique({
+      where: { id },
+      select: publicUserSelect,
+    });
   }
 
   findByEmail(email: string) {

@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { CreateAuthDto } from './dto/create-auth.dto.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { HashService } from '../../services/hash.service.js';
+import { requiredEnvironment } from '../../config/environment.js';
 
 @Injectable()
 export class AuthService {
@@ -54,11 +55,11 @@ export class AuthService {
   }
 
   private get accessSecret() {
-    return process.env.JWT_ACCESS_SECRET ?? 'development-access-secret';
+    return requiredEnvironment('JWT_ACCESS_SECRET');
   }
 
   private get refreshSecret() {
-    return process.env.JWT_REFRESH_SECRET ?? 'development-refresh-secret';
+    return requiredEnvironment('JWT_REFRESH_SECRET');
   }
 
   private get accessTokenTtl() {

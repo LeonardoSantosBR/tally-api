@@ -20,6 +20,7 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "audit": "node tools/security-audit.mjs",
     "prisma-migrate-dev": "prisma migrate dev --config prisma7.config.ts",
     "prisma-migrate-reset": "prisma migrate reset",
     "prisma-migrate-deploy": "npx prisma migrate deploy --schema prisma/schema.prisma",

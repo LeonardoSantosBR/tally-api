@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -36,7 +37,9 @@ export class UsersService {
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, requesterId?: string) {
+    if (requesterId && requesterId !== id)
+      throw new ForbiddenException('You can only access your own user');
     const user = await this.usersRepository.findById(id);
     if (!user) throw new NotFoundException(`User ${id} not found`);
     return user;
@@ -44,10 +47,11 @@ export class UsersService {
 
   async update(
     id: string,
+    requesterId: string,
     updateUserDto: UpdateUserDto,
     avatar?: Express.Multer.File,
   ) {
-    await this.findOne(id);
+    await this.findOne(id, requesterId);
     const { password, ...userData } = updateUserDto;
     const securityData = await this.preparePasswordAndAvatar(
       id,
@@ -61,8 +65,8 @@ export class UsersService {
     return this.usersRepository.update(id, data);
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
+  async remove(id: string, requesterId: string) {
+    await this.findOne(id, requesterId);
     return this.usersRepository.delete(id);
   }
 

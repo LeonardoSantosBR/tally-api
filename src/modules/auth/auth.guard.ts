@@ -7,6 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { IS_PUBLIC_KEY } from '../../decorators/auth.decorator.js';
+import { requiredEnvironment } from '../../config/environment.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -28,7 +29,7 @@ export class AuthGuard implements CanActivate {
     }
     try {
       const payload = await this.jwtService.verifyAsync(token, {
-        secret: process.env.JWT_ACCESS_SECRET ?? 'development-access-secret',
+        secret: requiredEnvironment('JWT_ACCESS_SECRET'),
       });
       request['user'] = payload;
     } catch {
