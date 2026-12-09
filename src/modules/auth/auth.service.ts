@@ -63,7 +63,7 @@ export class AuthService {
   }
 
   private get accessTokenTtl() {
-    return Number(process.env.JWT_ACCESS_TTL_SECONDS ?? 900);
+    return Number(process.env.JWT_ACCESS_TTL_SECONDS ?? 86400);
   }
 
   private get refreshTokenTtl() {

@@ -44,6 +44,8 @@ DYNAMODB_ENDPOINT=http://localhost:4566
 DYNAMODB_SALES_TABLE=tally-sales
 JWT_ACCESS_SECRET=change-this-access-secret
 JWT_REFRESH_SECRET=change-this-refresh-secret
+# Optional: access token lifetime in seconds (default: 24 hours)
+JWT_ACCESS_TTL_SECONDS=86400
 ```
 
 Do not use the example secrets in production.
