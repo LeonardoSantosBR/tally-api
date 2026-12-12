@@ -1,6 +1,5 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import {
-  CreateBucketCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -22,7 +21,6 @@ export class S3StorageService {
 
   async uploadAvatar(userId: string, file: Express.Multer.File) {
     try {
-      await this.ensureBucket(this.avatar_images_bucket!);
       const extension =
         extname(file.originalname) || this.extensionFromMime(file.mimetype);
       const key = `users/${userId}/avatar-${randomUUID()}${extension}`;
@@ -35,7 +33,8 @@ export class S3StorageService {
         }),
       );
       return key;
-    } catch {
+    } catch (error) {
+      console.error('Avatar upload error:', error);
       throw new InternalServerErrorException('Could not upload avatar');
     }
   }
@@ -47,20 +46,6 @@ export class S3StorageService {
     if (!endpoint || !this.avatar_images_bucket) return avatarPath;
 
     return `${endpoint}/${this.avatar_images_bucket}/${avatarPath}`;
-  }
-
-  private async ensureBucket(bucket: string) {
-    try {
-      await this.client.send(new CreateBucketCommand({ Bucket: bucket }));
-    } catch (error) {
-      const code = (error as { name?: string }).name;
-      if (
-        code !== 'BucketAlreadyOwnedByYou' &&
-        code !== 'BucketAlreadyExists'
-      ) {
-        throw error;
-      }
-    }
   }
 
   private extensionFromMime(mimetype: string) {
