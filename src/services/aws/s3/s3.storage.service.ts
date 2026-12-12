@@ -40,6 +40,15 @@ export class S3StorageService {
     }
   }
 
+  getAvatarUrl(avatarPath: string | null) {
+    if (!avatarPath) return null;
+
+    const endpoint = process.env.S3_ENDPOINT?.replace(/\/+$/, '');
+    if (!endpoint || !this.avatar_images_bucket) return avatarPath;
+
+    return `${endpoint}/${this.avatar_images_bucket}/${avatarPath}`;
+  }
+
   private async ensureBucket(bucket: string) {
     try {
       await this.client.send(new CreateBucketCommand({ Bucket: bucket }));

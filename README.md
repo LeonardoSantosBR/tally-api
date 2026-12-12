@@ -138,6 +138,8 @@ Authorization: Bearer <access_token>
 Create and update use `multipart/form-data`. The profile image must be sent in the `avatar` field. Other fields are `name`, `email`, `password`, and `business_description`.
 
 Passwords are stored only as bcrypt hashes and are never returned by the API.
+When present, `avatar_path` in `GET /users/:id` is a complete URL to the image in
+the configured S3/Floci endpoint.
 
 ## User products
 

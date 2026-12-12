@@ -42,7 +42,10 @@ export class UsersService {
       throw new ForbiddenException('You can only access your own user');
     const user = await this.usersRepository.findById(id);
     if (!user) throw new NotFoundException(`User ${id} not found`);
-    return user;
+    return {
+      ...user,
+      avatar_path: this.s3StorageService.getAvatarUrl(user.avatar_path),
+    };
   }
 
   async update(
